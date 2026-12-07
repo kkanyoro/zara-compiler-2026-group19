@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Java / JFlex / Jacc
+*.class
+*.jar
+*.output
+
+# C / C++ / Compiled binaries
+*.o
+*.out
+*.exe
+build/
+bin/
+
+# IDE & OS clutter
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
