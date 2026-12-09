@@ -24,8 +24,8 @@ This document is the single source of truth for how the team builds, integrates,
    ```
 
 4. **Zara language specification:**
-   - **Data types:** `Integer`, `Float`, `String`, `Array`, `Stack`
-   - **Operators:** `=`, `*`, `/`, `-`, `>`, `==`
+  - **Data types:** `int`, `float`, `string`, `array`, `stack` (plus `void` for subprograms)
+  - **Operators:** `=`, `+`, `-`, `*`, `/`, `<`, `>`, `==`
    - **Control structures:** `if-else`, `do-while`, `for`
    - **Subprograms and OOP:** Functions, methods, classes, objects, and inheritance
 
@@ -41,13 +41,13 @@ Compiler stages depend on data produced by earlier stages. To allow parallel wor
    - Shem can build both parsers with mock token lists while Grace builds the lexer.
 
 2. **`src/common/ast_nodes.py`** — Supports Weeks 5–7 and 9.
-   - Defines typed AST dataclasses, including `Program`, `VarDecl`, `Assign`, `BinaryOp`, `IfStmt`, `ForStmt`, `DoWhileStmt`, `FuncDecl`, `FuncCall`, `ClassDecl`, `NewExpr`, and `MethodCall`.
+   - Defines typed AST dataclasses, including `Program`, `VarDecl`, `AssignStmt`, `UnaryOp`, `BinaryOp`, `IfStmt`, `ForStmt`, `DoWhileStmt`, `FuncDecl`, `FuncCall`, `ClassDecl`, `NewExpr`, and `MethodCall`.
    - Include object-oriented nodes, such as class declarations, inheritance, and method calls, from the start to reduce parser rework in Week 9.
    - Nathaniel and Kevin can develop and test their semantic analysis, SDT, and TAC modules against hand-constructed ASTs before the parser is complete.
 
-3. **`src/common/tac.py` and `src/errors/error_handler.py`** — Support Weeks 7, 8, and 11.
-   - `tac.py` defines a `TACInstruction` dataclass with `op: str`, `arg1: Optional[str]`, `arg2: Optional[str]`, and `result: Optional[str]`. Nathaniel can test optimizations on sample TAC while Kevin develops TAC generation.
-   - `error_handler.py` provides a shared `ErrorHandler` collector for the lexer, parser, and semantic analyzer, so error reporting is consistent across stages.
+3. **`src/common/tac.py` and `src/common/error_handler.py`** — Support Weeks 7, 8, and 11.
+  - `tac.py` defines the `TACOp` enum and a `TACInstruction` dataclass with `op: TACOp`, `arg1: str | None`, `arg2: str | None`, and `result: str | None`. Nathaniel can test optimizations on sample TAC while Kevin develops TAC generation.
+  - `error_handler.py` defines `ErrorPhase`, `CompilerError`, and the shared `ErrorHandler` collector for the lexer, parser, and semantic analyzer, so error reporting is consistent across stages.
 
 ## 4. Phased sprint integration roadmap
 
