@@ -23,3 +23,5 @@ bin/
 *.swp
 .DS_Store
 Thumbs.db
+
+checklist.md
