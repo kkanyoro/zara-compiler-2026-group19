@@ -29,7 +29,7 @@ class TACOp(Enum):
     NEW_OBJ = "NEW_OBJ"
     GET_FIELD = "GET_FIELD"
     SET_FIELD = "SET_FIELD"
-    METHOD_CALL = "METHOD_CALL"
+    METHOD_CALL = "METHOD_CALL" # arg1="obj.method", arg2=arg_count
 
 @dataclass
 class TACInstruction:
