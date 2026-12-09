@@ -75,6 +75,7 @@ class TACInstruction:
                 return f"{self.result} = {self.arg1}.{self.arg2}"
             case TACOp.SET_FIELD:
                 return f"{self.result}.{self.arg1} = {self.arg2}"
-            case TACOp.METHOD_CALL:
+            case TACOp.CALL | TACOp.METHOD_CALL:
                 prefix = f"{self.result} = " if self.result else ""
-                return f"{prefix}call {self.arg1}.{self.arg2}"
+                suffix = f", {self.arg2}" if self.arg2 is not None else ""
+                return f"{prefix}call {self.arg1}{suffix}"
