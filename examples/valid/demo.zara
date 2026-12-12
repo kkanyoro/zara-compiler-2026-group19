@@ -1,0 +1,78 @@
+class Vehicle {
+    string brand;
+    int speed;
+
+    void init(string b, int s) {
+        this.brand = b;
+        this.speed = s;
+    }
+
+    int accelerate(int delta) {
+        this.speed = this.speed + delta;
+        return this.speed;
+    }
+}
+
+class ElectricCar extends Vehicle {
+    float battery;
+
+    void setup(string b, int s, float charge) {
+        this.init(b, s);
+        this.battery = charge;
+    }
+
+    void status() {
+        print(this.brand);
+        print(this.speed);
+        print(this.battery);
+    }
+}
+
+int computeScore(int base, int bonus) {
+    int total = base + bonus * 2;
+    if (total > 50) {
+        total = total - 10;
+    } else {
+        total = total + 5;
+    }
+    return total;
+}
+
+void main() {
+    // Primitive types and arithmetic
+    int count = 3;
+    float factor = 1.5;
+    string label = "Zara Demo";
+    print(label);
+
+    // Array and Stack operations
+    array scores = [10, 20, 30];
+    stack history;
+    history.push(scores[0]);
+    history.push(scores[1]);
+    int last = history.pop();
+
+    // For loop
+    int sum = 0;
+    for (int i = 0; i < count; i = i + 1) {
+        sum = sum + scores[i];
+    }
+
+    // Do-while loop
+    int step = 0;
+    do {
+        step = step + 1;
+    } while (step < 2);
+
+    // Function call and equality check
+    int finalScore = computeScore(sum, last);
+    if (finalScore == 65) {
+        print(finalScore);
+    }
+
+    // Object creation, inheritance and method calls
+    ElectricCar car = new ElectricCar();
+    car.setup("Roadster", 40, 88.5);
+    car.accelerate(20);
+    car.status();
+}
