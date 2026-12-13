@@ -64,3 +64,4 @@ Executed via `python -m unittest discover -s tests` (4/4 tests passing):
 ## 5. Next Steps
 
 - Proceed to **Week 2 (`src/lexer/lexer.py`)** to implement Zara's regular-expression lexical analyzer aligned with `src/common/tokens.py` and `src/main.py`.
+
