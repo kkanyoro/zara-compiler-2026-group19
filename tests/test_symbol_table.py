@@ -71,6 +71,27 @@ class TestSymbolTable(unittest.TestCase):
         semantic_errors = self.errors.get_by_phase(ErrorPhase.SEMANTIC)
         self.assertEqual(len(semantic_errors), 2)
 
+    def test_void_rejected_for_non_subprograms_and_parameters(self) -> None:
+        # Allowed for functions and methods
+        fn = self.st.add("resetAll", "void", kind=SymbolKind.FUNCTION, line=1)
+        self.assertEqual(fn.data_type, "void")
+
+        # Rejected for variables, parameters, fields, and function parameter signatures
+        with self.assertRaises(SymbolTableError):
+            self.st.add("badVar", "void", kind=SymbolKind.VARIABLE, line=2)
+
+        with self.assertRaises(SymbolTableError):
+            self.st.add("badParam", "void", kind=SymbolKind.PARAMETER, line=3)
+
+        with self.assertRaises(SymbolTableError):
+            self.st.add(
+                "badFuncSig",
+                "int",
+                kind=SymbolKind.FUNCTION,
+                params=[("x", "void")],
+                line=4,
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

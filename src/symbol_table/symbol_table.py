@@ -92,7 +92,6 @@ class SymbolTable:
         return self._scope_stack.pop()
 
     # Adding Symbols
-
     def add(
         self,
         name: str,
@@ -108,12 +107,36 @@ class SymbolTable:
         attributes: dict[str, Any] | None = None,
     ) -> Symbol:
         """Register a new identifier in the current scope."""
+        if data_type == "void" and kind not in {SymbolKind.FUNCTION, SymbolKind.METHOD}:
+            self._raise_error(
+                f"Invalid 'void' type for non-subprogram identifier '{name}'.",
+                line=line,
+                column=column,
+            )
+
         if kind != SymbolKind.CLASS and not self._is_valid_type(data_type):
             self._raise_error(
                 f"Unknown data type '{data_type}' for identifier '{name}'.",
                 line=line,
                 column=column,
             )
+
+        if element_type is not None:
+            if element_type == "void" or not self._is_valid_type(element_type):
+                self._raise_error(
+                    f"Invalid element type '{element_type}' for identifier '{name}'.",
+                    line=line,
+                    column=column,
+                )
+
+        if params:
+            for param_name, param_type in params:
+                if param_type == "void" or not self._is_valid_type(param_type):
+                    self._raise_error(
+                        f"Invalid parameter type '{param_type}' for parameter '{param_name}' in '{name}'.",
+                        line=line,
+                        column=column,
+                    )
 
         if name in self.current_scope.symbols:
             existing = self.current_scope.symbols[name]
