@@ -50,11 +50,13 @@ Verified symbol table behavior against a Zara source program containing:
 - Subprogram `func void processCohort(int count)` verifying local shadowing of `maxCapacity` (local value `30` vs. global value `100`) and array updates (`marks`).
 
 ### Unit Test Execution (`tests/test_symbol_table.py`)
-Executed via `python -m unittest discover -s tests` (4/4 tests passing):
+Executed via `python -m unittest discover -s tests` (6/6 tests passing):
 1. **`test_add_and_retrieve_all_five_zara_types`:** Confirmed accurate insertion and retrieval of `int`, `float`, `string`, `array` (`element_type="int"`), and `stack` (`element_type="string"`).
 2. **`test_subprogram_scoping_and_shadowing`:** Confirmed that inner subprogram declarations shadow global variables at `scope_level = 1` without mutating the `scope_level = 0` global symbol after `exit_scope()`.
 3. **`test_update_symbol_value_and_tac_alias`:** Confirmed in-place updates to stored values and `tac_name` mappings.
 4. **`test_duplicate_and_undeclared_errors_report_to_error_handler`:** Confirmed that duplicate declarations and undeclared lookups raise `SymbolTableError` and record `ErrorPhase.SEMANTIC` diagnostics in `ErrorHandler`.
+5. **`test_void_rejected_for_non_subprograms_and_parameters`:** Confirmed that `void` is accepted only for function/method return types and rejected for variables, parameters, and parameter signatures.
+6. **`test_element_type_validated_in_add_and_update`:** Confirmed that `element_type` metadata is restricted to `array` and `stack` symbols with valid non-`void` types across both `add()` and `update()`.
 
 ### Issues Encountered & Resolved
 - **Module Import Consistency:** Running `tests/test_symbol_table.py` with `from src.common.error_handler` caused `ModuleNotFoundError` when invoked directly and created duplicate `ErrorPhase` enum instances under `unittest discover`. Standardized imports across `tests/` and `src/symbol_table/` to `from common.error_handler import ...` with `src/` added to `sys.path`, matching `src/main.py`.
