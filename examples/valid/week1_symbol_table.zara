@@ -1,0 +1,25 @@
+// Global declarations across all 5 Zara data types
+int maxCapacity = 100;
+float passThreshold = 60.5;
+string unitCode = "CCS 3207";
+array marks[5];
+stack undoHistory;
+
+// Subprogram 1: computes weighted score using local and global symbols
+func float computeFinal(int rawMark, float weight) {
+    float weighted = rawMark * weight;
+    if (weighted > passThreshold) {
+        return weighted;
+    } else {
+        return passThreshold;
+    }
+}
+
+// Subprogram 2: demonstrates local variable shadowing and array updates
+func void processCohort(int count) {
+    int maxCapacity = 30;
+    int idx = 0;
+    for (idx = 0; idx < count; idx = idx + 1) {
+        marks[idx] = idx * 10;
+    }
+}
