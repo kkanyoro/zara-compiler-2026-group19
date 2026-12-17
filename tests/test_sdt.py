@@ -182,7 +182,7 @@ class TestSyntaxDirectedTranslator(unittest.TestCase):
             [
                 "param 4",
                 "param 5",
-                "t0 = call add, 2",
+                "t0 = call func_add, 2",
                 "res = t0",
                 "goto L0",
                 "func_add:",
@@ -269,6 +269,26 @@ class TestSyntaxDirectedTranslator(unittest.TestCase):
         codegen_errors = error_handler.get_by_phase(ErrorPhase.CODEGEN)
         self.assertEqual(len(codegen_errors), 4)
 
-
+    def test_func_call_snapshots_arg_before_later_call(self) -> None:
+        # f(x, g(y))
+        call = FuncCall(
+            callee="f",
+            args=[
+                Identifier(name="x"),
+                FuncCall(callee="g", args=[Identifier(name="y")]),
+            ],
+        )
+        lines = [str(instr) for instr in self.sdt.translate(call).code]
+        self.assertEqual(
+            lines,
+            [
+                "t0 = x",
+                "param y",
+                "t1 = call func_g, 1",
+                "param t0",
+                "param t1",
+                "t2 = call func_f, 2",
+            ],
+        )
 if __name__ == "__main__":
     unittest.main()

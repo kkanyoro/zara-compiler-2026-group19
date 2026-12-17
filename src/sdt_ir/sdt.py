@@ -12,6 +12,8 @@ from common.ast_nodes import (
     FuncDecl,
     Identifier,
     Literal,
+    MethodCall,
+    NewExpr,
     Param,
     Program,
     ReturnStmt,
@@ -90,6 +92,23 @@ class SyntaxDirectedTranslator:
                     stack.extend(item for item in value if isinstance(item, ASTNode))
         return names
 
+    def _func_label(self, name: str) -> str:
+        return f"func_{name}"
+
+    def _contains_call(self, node: ASTNode) -> bool:
+        stack: list[ASTNode] = [node]
+        while stack:
+            current = stack.pop()
+            if isinstance(current, (FuncCall, MethodCall, NewExpr)):
+                return True
+            for f in fields(current):
+                value = getattr(current, f.name)
+                if isinstance(value, ASTNode):
+                    stack.append(value)
+                elif isinstance(value, list):
+                    stack.extend(item for item in value if isinstance(item, ASTNode))
+        return False
+    
     def new_label(self) -> str:
         name = f"L{self.label_count}"
         self.label_count += 1
@@ -278,7 +297,7 @@ class SyntaxDirectedTranslator:
         return SDTResult(code=code)
 
     def visit_FuncDecl(self, node: FuncDecl) -> SDTResult:
-        entry_label = f"func_{node.name}"
+        entry_label = self._func_label(node.name)
         code: list[TACInstruction] = [TACInstruction(TACOp.LABEL, result=entry_label)]
         code.extend(self.translate_block(node.body))
 
@@ -291,17 +310,25 @@ class SyntaxDirectedTranslator:
         code: list[TACInstruction] = []
         param_instrs: list[TACInstruction] = []
 
-        for arg in node.args:
+        for idx, arg in enumerate(node.args):
             arg_res = self.translate(arg)
             code.extend(arg_res.code)
-            param_instrs.append(TACInstruction(TACOp.PARAM, arg1=arg_res.place))
+            place = arg_res.place
+
+            has_later_call = any(self._contains_call(later) for later in node.args[idx + 1 :])
+            if isinstance(arg, Identifier) and place is not None and has_later_call:
+                snapshot = self.new_temp()
+                code.append(TACInstruction(TACOp.ASSIGN, arg1=place, result=snapshot))
+                place = snapshot
+
+            param_instrs.append(TACInstruction(TACOp.PARAM, arg1=place))
 
         temp = self.new_temp()
         code.extend(param_instrs)
         code.append(
             TACInstruction(
                 TACOp.CALL,
-                arg1=node.callee,
+                arg1=self._func_label(node.callee),
                 arg2=str(len(node.args)),
                 result=temp,
             )
