@@ -1,9 +1,10 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from typing import Any
 from common.ast_nodes import (
     ASTNode,
     AssignStmt,
     BinaryOp,
+    ClassDecl,
     DoWhileStmt,
     ExprStmt,
     ForStmt,
@@ -11,6 +12,7 @@ from common.ast_nodes import (
     FuncDecl,
     Identifier,
     Literal,
+    Param,
     Program,
     ReturnStmt,
     Stmt,
@@ -54,16 +56,39 @@ class SyntaxDirectedTranslator:
         self.temp_count = 0
         self.label_count = 0
         self.trace_steps: list[TraceStep] = []
+        self.used_names: set[str] = set()
+        self._depth = 0
 
     def reset(self) -> None:
         self.temp_count = 0
         self.label_count = 0
         self.trace_steps.clear()
+        self.used_names.clear()
+        self._depth = 0
 
     def new_temp(self) -> str:
-        name = f"t{self.temp_count}"
-        self.temp_count += 1
-        return name
+        while True:
+            name = f"t{self.temp_count}"
+            self.temp_count += 1
+            if name not in self.used_names:
+                return name
+
+    def _collect_used_names(self, root: ASTNode) -> set[str]:
+        names: set[str] = set()
+        stack: list[ASTNode] = [root]
+        while stack:
+            current = stack.pop()
+            if isinstance(current, (Identifier, VarDecl, Param, FuncDecl, ClassDecl)):
+                names.add(current.name)
+            elif isinstance(current, FuncCall):
+                names.add(current.callee)
+            for f in fields(current):
+                value = getattr(current, f.name)
+                if isinstance(value, ASTNode):
+                    stack.append(value)
+                elif isinstance(value, list):
+                    stack.extend(item for item in value if isinstance(item, ASTNode))
+        return names
 
     def new_label(self) -> str:
         name = f"L{self.label_count}"
@@ -90,11 +115,17 @@ class SyntaxDirectedTranslator:
         return "\n".join(lines)
     
     def translate(self, node: ASTNode) -> SDTResult:
-        method_name = f"visit_{type(node).__name__}"
-        visitor = getattr(self, method_name, self._unsupported_node)
-        result = visitor(node)
-        self._record_trace(node, result)
-        return result
+        if self._depth == 0:
+            self.used_names.update(self._collect_used_names(node))
+        self._depth += 1
+        try:
+            method_name = f"visit_{type(node).__name__}"
+            visitor = getattr(self, method_name, self._unsupported_node)
+            result = visitor(node)
+            self._record_trace(node, result)
+            return result
+        finally:
+            self._depth -= 1
 
     def translate_block(self, statements: list[Stmt]) -> list[TACInstruction]:
         code: list[TACInstruction] = []
@@ -103,8 +134,8 @@ class SyntaxDirectedTranslator:
         return code
 
     def _unsupported_node(self, node: ASTNode) -> SDTResult:
-        self.error_handler.add(
-            ErrorPhase.IR,
+        self.error_handler.report(
+            ErrorPhase.CODEGEN,
             f"Unsupported AST node in SDT: {type(node).__name__}",
             line=node.line,
             column=node.column,
@@ -112,7 +143,18 @@ class SyntaxDirectedTranslator:
         return SDTResult()
 
     def visit_Program(self, node: Program) -> SDTResult:
-        return SDTResult(code=self.translate_block(node.declarations))
+        top_level = [decl for decl in node.declarations if not isinstance(decl, FuncDecl)]
+        functions = [decl for decl in node.declarations if isinstance(decl, FuncDecl)]
+
+        code = self.translate_block(top_level)
+        if not functions:
+            return SDTResult(code=code)
+
+        end_label = self.new_label()
+        code.append(TACInstruction(TACOp.GOTO, result=end_label))
+        code.extend(self.translate_block(functions))
+        code.append(TACInstruction(TACOp.LABEL, result=end_label))
+        return SDTResult(code=code)
 
     def visit_ExprStmt(self, node: ExprStmt) -> SDTResult:
         expr_res = self.translate(node.expr)
@@ -131,8 +173,8 @@ class SyntaxDirectedTranslator:
     def visit_UnaryOp(self, node: UnaryOp) -> SDTResult:
         operand_res = self.translate(node.operand)
         if node.operator != "-":
-            self.error_handler.add(
-                ErrorPhase.IR,
+            self.error_handler.report(
+                ErrorPhase.CODEGEN,
                 f"Unsupported unary operator: {node.operator}",
                 line=node.line,
                 column=node.column,
@@ -152,8 +194,8 @@ class SyntaxDirectedTranslator:
         tac_op = BINARY_OPS.get(node.operator)
 
         if tac_op is None:
-            self.error_handler.add(
-                ErrorPhase.IR,
+            self.error_handler.report(
+                ErrorPhase.CODEGEN,
                 f"Unsupported binary operator: {node.operator}",
                 line=node.line,
                 column=node.column,
@@ -189,8 +231,8 @@ class SyntaxDirectedTranslator:
             ]
             return SDTResult(place=node.target.name, code=code)
 
-        self.error_handler.add(
-            ErrorPhase.IR,
+        self.error_handler.report(
+            ErrorPhase.CODEGEN,
             f"Unsupported assignment target in Week 6 SDT: {type(node.target).__name__}",
             line=node.line,
             column=node.column,

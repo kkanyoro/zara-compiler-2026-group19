@@ -20,8 +20,12 @@ from common.ast_nodes import (
     ReturnStmt,
     TypeAnnotation,
     VarDecl,
+    UnaryOp,
+    IfStmt,
+    IndexAccess
 )
 from sdt_ir.sdt import SyntaxDirectedTranslator
+from common.error_handler import ErrorHandler, ErrorPhase
 
 
 class TestSyntaxDirectedTranslator(unittest.TestCase):
@@ -176,15 +180,94 @@ class TestSyntaxDirectedTranslator(unittest.TestCase):
         self.assertEqual(
             lines,
             [
-                "func_add:",
-                "t0 = a + b",
-                "return t0",
                 "param 4",
                 "param 5",
-                "t1 = call add, 2",
-                "res = t1",
+                "t0 = call add, 2",
+                "res = t0",
+                "goto L0",
+                "func_add:",
+                "t1 = a + b",
+                "return t1",
+                "L0:",
             ],
         )
+        
+    def test_temp_avoids_user_variable_collision(self) -> None:
+        program = Program(
+            declarations=[
+                VarDecl(
+                    var_type=TypeAnnotation(name="int"),
+                    name="sum",
+                    initializer=BinaryOp(
+                        left=Identifier(name="a"),
+                        operator="+",
+                        right=Identifier(name="b"),
+                    ),
+                ),
+                VarDecl(
+                    var_type=TypeAnnotation(name="int"),
+                    name="t0",
+                    initializer=Literal(value=10, literal_type="int"),
+                ),
+            ]
+        )
+        lines = [str(instr) for instr in self.sdt.translate(program).code]
+        self.assertEqual(
+            lines,
+            [
+                "t1 = a + b",
+                "sum = t1",
+                "t0 = 10",
+            ],
+        )
+
+    def test_error_reporting_uses_shared_api(self) -> None:
+        error_handler = ErrorHandler()
+        sdt = SyntaxDirectedTranslator(error_handler=error_handler)
+        program = Program(
+            declarations=[
+                IfStmt(
+                    condition=Literal(value=1, literal_type="int"),
+                    then_branch=[],
+                    line=3,
+                    column=1,
+                ),
+                VarDecl(
+                    var_type=TypeAnnotation(name="int"),
+                    name="x",
+                    initializer=BinaryOp(
+                        left=Literal(value=5, literal_type="int"),
+                        operator="%",
+                        right=Literal(value=2, literal_type="int"),
+                        line=4,
+                        column=1,
+                    ),
+                ),
+                VarDecl(
+                    var_type=TypeAnnotation(name="int"),
+                    name="y",
+                    initializer=UnaryOp(
+                        operator="!",
+                        operand=Identifier(name="flag"),
+                        line=5,
+                        column=1,
+                    ),
+                ),
+                AssignStmt(
+                    target=IndexAccess(
+                        target=Identifier(name="arr"),
+                        index=Literal(value=0, literal_type="int"),
+                    ),
+                    value=Literal(value=1, literal_type="int"),
+                    line=6,
+                    column=1,
+                ),
+            ]
+        )
+
+        sdt.translate(program)
+        codegen_errors = error_handler.get_by_phase(ErrorPhase.CODEGEN)
+        self.assertEqual(len(codegen_errors), 4)
 
 
 if __name__ == "__main__":
