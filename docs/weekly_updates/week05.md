@@ -95,10 +95,10 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 
 **Test Results:**
 
-All 21 tests passed successfully.
+All 26 tests passed successfully.
 
 ```text
-Ran 21 tests in 0.001s
+Ran 26 tests in 0.001s
 
 OK
 ```
