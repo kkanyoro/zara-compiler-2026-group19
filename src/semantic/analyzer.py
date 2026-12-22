@@ -772,7 +772,11 @@ expected_type = self.current_function.return_type.name
         for field in declaration.fields:
 
             if field.name == node.member:
-                return field.var_type.name
+                return (
+                    f"{field.var_type.name}<{field.var_type.element_type}>"
+                    if field.var_type.element_type
+                    else field.var_type.name
+                )
 
         # Search parent fields.
 
