@@ -107,4 +107,4 @@ OK
 
 Week 5 successfully implemented semantic analysis for the Zara Compiler. The implementation provides type checking, scope management, function and method validation, class validation, and array and stack type consistency.
 
-All 21 tests passed, demonstrating that the implemented semantic analysis features work correctly for the tested cases.
+All 26 tests passed, demonstrating that the implemented semantic analysis features work correctly for the tested cases.
