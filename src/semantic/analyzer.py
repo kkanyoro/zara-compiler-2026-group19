@@ -933,6 +933,10 @@ expected_type = self.current_function.return_type.name
 
             actual_type = self.check_expression(argument)
             expected_type = parameter.param_type.name
+            if parameter.param_type.element_type:
+                expected_type = (
+                    f"{expected_type}<{parameter.param_type.element_type}>"
+                )
 
             if not self.compatible(expected_type, actual_type):
                 self.error(
