@@ -303,9 +303,13 @@ target_type = self.check_expression(node.target)
                     param
                 )
 
-            symbol = Symbol(
+symbol = Symbol(
                 name=param.name,
-                symbol_type=param.param_type.name,
+                symbol_type=(
+                    f"{param.param_type.name}<{param.param_type.element_type}>"
+                    if param.param_type.element_type
+                    else param.param_type.name
+                ),
                 kind="parameter"
             )
 
