@@ -138,10 +138,15 @@ class SemanticAnalyzer:
 
         elif isinstance(node, AssignStmt):
 
-            target_type = self.check_expression(node.target)
+target_type = self.check_expression(node.target)
             value_type = self.check_expression(node.value)
 
-            if not self.compatible(target_type, value_type):
+            if not isinstance(node.target, (Identifier, MemberAccess, IndexAccess)):
+                self.error(
+                    "Assignment target must be a variable, member, or index",
+                    node.target
+                )
+            elif not self.compatible(target_type, value_type):
                 self.error(
                     f"Cannot assign type '{value_type}' "
                     f"to type '{target_type}'",
