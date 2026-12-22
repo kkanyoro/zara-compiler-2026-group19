@@ -342,7 +342,11 @@ symbol = Symbol(
             )
             return
 
-        expected_type = self.current_function.return_type.name
+expected_type = self.current_function.return_type.name
+        if self.current_function.return_type.element_type:
+            expected_type = (
+                f"{expected_type}<{self.current_function.return_type.element_type}>"
+            )
 
         if node.value is None:
             actual_type = "void"
