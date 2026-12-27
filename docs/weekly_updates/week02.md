@@ -11,7 +11,7 @@ During Week 2, we implemented and hardened the lexical analyzer for the Zara pro
 
 ## 2. Implementation
 
-The lexical analyzer is implemented in `src/lexer/lexer.py` using Python's `re` module with a single compiled master regex (`MASTER_REGEX`) and `re.finditer()`. It exposes `tokenize(source, errors=None)` to match the stage entry point invoked by `src/main.py`.
+The lexical analyzer is implemented in `src/lexer/lexer.py` using Python's `re` module with a single compiled master regex (`MASTER_REGEX`) and `re.finditer()`. It exposes `tokenize(source, errors)` to match the stage entry point invoked by `src/main.py`.
 
 Supported token categories match `src/common/tokens.py`:
 

@@ -58,8 +58,7 @@ DELIMITER_MAP: dict[str, TokenType] = {
 }
 
 
-def tokenize(source: str, errors: ErrorHandler | None = None) -> list[Token]:
-    error_handler = errors if errors is not None else ErrorHandler()
+def tokenize(source: str, errors: ErrorHandler) -> list[Token]:
     tokens: list[Token] = []
     line = 1
     column = 1
@@ -81,7 +80,7 @@ def tokenize(source: str, errors: ErrorHandler | None = None) -> list[Token]:
             else:
                 column += len(value)
         elif name == "UNCLOSED_BLOCK_COMMENT":
-            error_handler.report(
+            errors.report(
                 ErrorPhase.LEXICAL, "Unterminated block comment", line, column
             )
             normalized = value.replace("\r\n", "\n").replace("\r", "\n")
@@ -91,7 +90,7 @@ def tokenize(source: str, errors: ErrorHandler | None = None) -> list[Token]:
             else:
                 column += len(normalized)
         elif name == "UNTERMINATED_STRING":
-            error_handler.report(
+            errors.report(
                 ErrorPhase.LEXICAL,
                 f"Unterminated string literal: {value}",
                 line,
@@ -99,7 +98,7 @@ def tokenize(source: str, errors: ErrorHandler | None = None) -> list[Token]:
             )
             column += len(value)
         elif name == "MISMATCH":
-            error_handler.report(
+            errors.report(
                 ErrorPhase.LEXICAL,
                 f"Unexpected character '{value}'",
                 line,
