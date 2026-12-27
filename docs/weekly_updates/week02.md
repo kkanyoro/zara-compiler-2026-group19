@@ -39,3 +39,5 @@ For example, running the compiler on `examples/invalid/week2_lexer_invalid.zara`
 ```text
 [Lexical Error] (line 3, col 20): Unexpected character '@'
 [Lexical Error] (line 4, col 17): Unterminated string literal: "unterminated string literal
+
+14. `test_cr_only_and_crlf_backslash_before_newline`: Verifies a trailing backslash before `\r` or `\r\n` terminates the string error cleanly without merging lines or corrupting token coordinates.

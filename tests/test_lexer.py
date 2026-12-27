@@ -253,7 +253,63 @@ class LexerTests(unittest.TestCase):
                 TokenType.SEMICOLON,
             ],
         )
+def test_cr_only_and_crlf_backslash_before_newline(self) -> None:
+        cr_source = 'string a = "hello\\\rint x = 1;\rstring b = "world";'
+        errors = ErrorHandler()
+        tokens = tokenize(cr_source, errors)
 
+        lex_errors = errors.get_by_phase(ErrorPhase.LEXICAL)
+        self.assertEqual(len(lex_errors), 1)
+        self.assertEqual((lex_errors[0].line, lex_errors[0].column), (1, 12))
+        self.assertEqual(lex_errors[0].message, 'Unterminated string literal: "hello\\')
+
+        line2 = [token for token in tokens if token.line == 2]
+        self.assertEqual(
+            [token.type for token in line2],
+            [
+                TokenType.INTEGER,
+                TokenType.IDENTIFIER,
+                TokenType.ASSIGN,
+                TokenType.INT_LITERAL,
+                TokenType.SEMICOLON,
+            ],
+        )
+        self.assertEqual(line2[0].column, 1)
+
+        line3 = [token for token in tokens if token.line == 3 and token.type != TokenType.EOF]
+        self.assertEqual(
+            [token.type for token in line3],
+            [
+                TokenType.STRING,
+                TokenType.IDENTIFIER,
+                TokenType.ASSIGN,
+                TokenType.STRING_LITERAL,
+                TokenType.SEMICOLON,
+            ],
+        )
+        self.assertEqual(line3[3].value, '"world"')
+
+        crlf_source = 'string bad = "abc\\\r\nint y = 2;'
+        crlf_errors = ErrorHandler()
+        crlf_tokens = tokenize(crlf_source, crlf_errors)
+
+        crlf_lex = crlf_errors.get_by_phase(ErrorPhase.LEXICAL)
+        self.assertEqual(len(crlf_lex), 1)
+        self.assertEqual(crlf_lex[0].message, 'Unterminated string literal: "abc\\')
+        self.assertEqual(
+            [
+                (t.type, t.line, t.column)
+                for t in crlf_tokens
+                if t.line == 2 and t.type != TokenType.EOF
+            ],
+            [
+                (TokenType.INTEGER, 2, 1),
+                (TokenType.IDENTIFIER, 2, 5),
+                (TokenType.ASSIGN, 2, 7),
+                (TokenType.INT_LITERAL, 2, 9),
+                (TokenType.SEMICOLON, 2, 10),
+            ],
+        )
 
 if __name__ == "__main__":
     unittest.main()
