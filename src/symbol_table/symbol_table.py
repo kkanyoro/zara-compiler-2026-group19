@@ -74,9 +74,29 @@ class SymbolTable:
     def _is_valid_type(self, data_type: str) -> bool:
         if data_type in BASE_ZARA_TYPES:
             return True
-        # Allow user-defined class names registered in the symbol table
         existing = self.search(data_type)
         return existing is not None and existing.kind == SymbolKind.CLASS
+
+    def _validate_element_type(
+        self,
+        name: str,
+        data_type: str,
+        element_type: str,
+        line: int = 0,
+        column: int = 0,
+    ) -> None:
+        if data_type not in {"array", "stack"}:
+            self._raise_error(
+                f"Element type is not valid for data type '{data_type}' on identifier '{name}'.",
+                line=line,
+                column=column,
+            )
+        if element_type == "void" or not self._is_valid_type(element_type):
+            self._raise_error(
+                f"Invalid element type '{element_type}' for identifier '{name}'.",
+                line=line,
+                column=column,
+            )
 
     # Scope Management
     def enter_scope(self, scope_name: str) -> None:
@@ -162,7 +182,6 @@ class SymbolTable:
         self.current_scope.symbols[name] = symbol
         return symbol
 
-
     # Searching Symbols
     def search(self, name: str, current_scope_only: bool = False) -> Symbol | None:
         """
@@ -182,7 +201,6 @@ class SymbolTable:
         return self.search(name, current_scope_only=current_scope_only) is not None
 
     # Retrieving Symbols
-    
     def retrieve(self, name: str, line: int = 0, column: int = 0) -> Symbol:
         """Fetch an existing symbol or report/raise an undeclared identifier error."""
         symbol = self.search(name)
@@ -202,7 +220,6 @@ class SymbolTable:
         return result
 
     # Updating Symbols
-
     def update(
         self,
         name: str,
@@ -260,22 +277,3 @@ class SymbolTable:
                 f"{', '.join(meta_parts)}"
             )
         return "\n".join(lines)
-    
-    def _validate_element_type(
-        self,
-        name: str,
-        data_type: str,
-        element_type: str,
-        line: int = 0,
-        column: int = 0,
-    ) -> None:
-        if (
-            data_type not in {"array", "stack"}
-            or element_type == "void"
-            or not self._is_valid_type(element_type)
-        ):
-            self._raise_error(
-                f"Invalid element type '{element_type}' for identifier '{name}'.",
-                line=line,
-                column=column,
-            )

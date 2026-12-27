@@ -54,9 +54,6 @@ class TACInstruction:
                 return f"ifFalse {self.arg1} goto {self.result}"
             case TACOp.PARAM:
                 return f"param {self.arg1}"
-            case TACOp.CALL:
-                prefix = f"{self.result} = " if self.result else ""
-                return f"{prefix}call {self.arg1}, {self.arg2}"
             case TACOp.RETURN:
                 return f"return {self.arg1}" if self.arg1 else "return"
             case TACOp.PRINT:

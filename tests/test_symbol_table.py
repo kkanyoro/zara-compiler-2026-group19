@@ -72,11 +72,9 @@ class TestSymbolTable(unittest.TestCase):
         self.assertEqual(len(semantic_errors), 2)
 
     def test_void_rejected_for_non_subprograms_and_parameters(self) -> None:
-        # Allowed for functions and methods
         fn = self.st.add("resetAll", "void", kind=SymbolKind.FUNCTION, line=1)
         self.assertEqual(fn.data_type, "void")
 
-        # Rejected for variables, parameters, fields, and function parameter signatures
         with self.assertRaises(SymbolTableError):
             self.st.add("badVar", "void", kind=SymbolKind.VARIABLE, line=2)
 
@@ -93,11 +91,9 @@ class TestSymbolTable(unittest.TestCase):
             )
 
     def test_element_type_validated_in_add_and_update(self) -> None:
-        # Non-container types cannot carry element_type metadata
         with self.assertRaises(SymbolTableError):
             self.st.add("scalarWithElem", "int", element_type="string", line=1)
 
-        # Container types reject 'void' or unknown element types
         with self.assertRaises(SymbolTableError):
             self.st.add("voidArray", "array", element_type="void", line=2)
 
@@ -109,7 +105,6 @@ class TestSymbolTable(unittest.TestCase):
         with self.assertRaises(SymbolTableError):
             self.st.update("dynStack", element_type="void", line=6)
 
-        # Passing None clears an existing element type on a container
         cleared = self.st.update("dynStack", element_type=None, line=7)
         self.assertIsNone(cleared.element_type)
 

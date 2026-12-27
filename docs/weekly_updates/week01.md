@@ -1,13 +1,4 @@
-# Week 1 Progress Report — Overview of Compilers and Symbol Table
-
-- **Course:** CCS 3207 – Compiler Construction
-- **Repository:** `zara-compiler-2026-group19`
-- **Assigned Member:** Grace Ngina (`C026-01-2420/2024`)
-- **Module / Directory:** `src/symbol_table/`
-- **Status:** Completed and Verified
-
----
-
+# Week 01 Progress Update
 ## 1. Week 1 Objectives
 
 1. Design and implement a symbol table for the Zara programming language supporting all five core data types (`int`, `float`, `string`, `array`, and `stack`), as well as `void` and user-defined class types.
@@ -75,3 +66,4 @@ Executed via `python -m unittest discover -s tests` (6/6 tests passing):
 ## 5. Next Steps
 
 - Proceed to **Week 2 (`src/lexer/lexer.py`)** to implement Zara's regular-expression lexical analyzer aligned with `src/common/tokens.py` and `src/main.py`.
+
