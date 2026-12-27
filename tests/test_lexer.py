@@ -253,7 +253,7 @@ class LexerTests(unittest.TestCase):
                 TokenType.SEMICOLON,
             ],
         )
-def test_cr_only_and_crlf_backslash_before_newline(self) -> None:
+    def test_cr_only_and_crlf_backslash_before_newline(self) -> None:
         cr_source = 'string a = "hello\\\rint x = 1;\rstring b = "world";'
         errors = ErrorHandler()
         tokens = tokenize(cr_source, errors)
