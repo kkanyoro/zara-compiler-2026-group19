@@ -17,10 +17,12 @@ class TACOp(Enum):
     IF_FALSE = "IF_FALSE"
 
     PARAM = "PARAM"
+    FUNC_PARAM = "FUNC_PARAM"
     CALL = "CALL"
     RETURN = "RETURN"
     PRINT = "PRINT"
 
+    ARRAY_NEW = "ARRAY_NEW"
     ARRAY_GET = "ARRAY_GET"
     ARRAY_SET = "ARRAY_SET"
     STACK_PUSH = "STACK_PUSH"
@@ -54,10 +56,14 @@ class TACInstruction:
                 return f"ifFalse {self.arg1} goto {self.result}"
             case TACOp.PARAM:
                 return f"param {self.arg1}"
+            case TACOp.FUNC_PARAM:
+                return f"param_def {self.arg1}, {self.arg2}"
             case TACOp.RETURN:
                 return f"return {self.arg1}" if self.arg1 else "return"
             case TACOp.PRINT:
                 return f"print {self.arg1}"
+            case TACOp.ARRAY_NEW:
+                return f"{self.result} = new_array {self.arg1}"
             case TACOp.ARRAY_GET:
                 return f"{self.result} = {self.arg1}[{self.arg2}]"
             case TACOp.ARRAY_SET:
@@ -67,7 +73,8 @@ class TACInstruction:
             case TACOp.STACK_POP:
                 return f"{self.result} = pop {self.arg1}"
             case TACOp.NEW_OBJ:
-                return f"{self.result} = new {self.arg1}"
+                suffix = f", {self.arg2}" if self.arg2 is not None else ""
+                return f"{self.result} = new {self.arg1}{suffix}"
             case TACOp.GET_FIELD:
                 return f"{self.result} = {self.arg1}.{self.arg2}"
             case TACOp.SET_FIELD:
