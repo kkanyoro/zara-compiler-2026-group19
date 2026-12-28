@@ -30,7 +30,7 @@
 
 ## Calling Convention & Program Layout
 - Top-level statements execute first. When functions or classes exist, `Program` emits `call func_main, 0` (only if a top-level `FuncDecl` named `main` is present), followed by `goto L_end`, all lowered function/class method bodies, and `L_end:`.
-- Top-level functions use label `func_<name>`. Class methods use label `func_<ClassName>_<method>` and bind implicit `this` at parameter index `0` (`param_def this, 0`), with explicit parameters starting at index `1`.
+- Top-level functions use label `func_<name>`. Class methods use label `method_<ClassName>.<method>` and bind implicit `this` at parameter index `0` (`param_def this, 0`), with explicit parameters starting at index `1`.
 - Arguments are evaluated left-to-right. If an `Identifier` argument precedes a later argument containing a call, it is copied into a fresh temporary so argument groups remain contiguous before `CALL`, `METHOD_CALL`, or `NEW_OBJ`.
 - `print(expr)` lowers to `TACOp.PRINT` (1 argument required). `.push(expr)` and `.pop()` lower to `STACK_PUSH` and `STACK_POP` only when the receiver's resolved type in scope is `"stack"`.
 - Known `void` functions and methods emit `result=None` on `CALL` and `METHOD_CALL`.

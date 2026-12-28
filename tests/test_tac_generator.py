@@ -31,7 +31,7 @@ from common.ast_nodes import (
     VarDecl,
 )
 from common.error_handler import ErrorHandler, ErrorPhase
-from common.tac import TACInstruction
+from common.tac import TACInstruction, TACOp
 from sdt_ir.tac_generator import TACGenerator, generate_tac
 
 
@@ -445,14 +445,14 @@ class TestTACGenerator(unittest.TestCase):
             [
                 "call func_main, 0",
                 "goto L0",
-                "func_Vehicle_init:",
+                "method_Vehicle.init:",
                 "param_def this, 0",
                 "param_def b, 1",
                 "param_def s, 2",
                 "this.brand = b",
                 "this.speed = s",
                 "return",
-                "func_ElectricCar_setup:",
+                "method_ElectricCar.setup:",
                 "param_def this, 0",
                 "param_def b, 1",
                 "param_def s, 2",
@@ -462,7 +462,7 @@ class TestTACGenerator(unittest.TestCase):
                 "call this.init, 2",
                 "this.battery = bat",
                 "return",
-                "func_ElectricCar_accelerate:",
+                "method_ElectricCar.accelerate:",
                 "param_def this, 0",
                 "param_def delta, 1",
                 "t0 = this.speed",
@@ -783,7 +783,7 @@ class TestTACGenerator(unittest.TestCase):
             [
                 "call func_main, 0",
                 "goto L0",
-                "func_Car_status:",
+                "method_Car.status:",
                 "param_def this, 0",
                 "return",
                 "func_makeStack:",
@@ -805,5 +805,58 @@ class TestTACGenerator(unittest.TestCase):
         )
         self.assertFalse(self.errors.has_errors())
 
+    def test_function_and_method_labels_do_not_collide(self) -> None:
+        program = Program(
+            declarations=[
+                FuncDecl(
+                    return_type=TypeAnnotation(name="void"),
+                    name="A_b",
+                    params=[],
+                    body=[],
+                ),
+                ClassDecl(
+                    name="A",
+                    fields=[],
+                    methods=[
+                        FuncDecl(
+                            return_type=TypeAnnotation(name="void"),
+                            name="b",
+                            params=[],
+                            body=[],
+                        ),
+                        FuncDecl(
+                            return_type=TypeAnnotation(name="void"),
+                            name="b_c",
+                            params=[],
+                            body=[],
+                        ),
+                    ],
+                ),
+                ClassDecl(
+                    name="A_b",
+                    fields=[],
+                    methods=[
+                        FuncDecl(
+                            return_type=TypeAnnotation(name="void"),
+                            name="c",
+                            params=[],
+                            body=[],
+                        ),
+                    ],
+                ),
+            ]
+        )
+        labels = [
+            instr.result
+            for instr in self.gen.translate(program).code
+            if instr.op == TACOp.LABEL and instr.result != "L0"
+        ]
+        self.assertEqual(
+            labels,
+            ["func_A_b", "method_A.b", "method_A.b_c", "method_A_b.c"],
+        )
+        self.assertEqual(len(labels), len(set(labels)))
+        self.assertFalse(self.errors.has_errors())
+        
 if __name__ == "__main__":
     unittest.main()

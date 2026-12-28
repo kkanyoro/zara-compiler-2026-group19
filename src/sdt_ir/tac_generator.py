@@ -48,7 +48,7 @@ class TACGenerator(SyntaxDirectedTranslator):
         self._current_class = None
 
     def _method_label(self, class_name: str, method_name: str) -> str:
-        return f"func_{class_name}_{method_name}"
+        return f"method_{class_name}.{method_name}"
 
     def _push_scope(self) -> None:
         self._type_scopes.append({})
