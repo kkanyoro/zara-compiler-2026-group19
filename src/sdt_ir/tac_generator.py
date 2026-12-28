@@ -316,7 +316,7 @@ class TACGenerator(SyntaxDirectedTranslator):
 
     def visit_MethodCall(self, node: MethodCall) -> SDTResult:
         obj_res = self.translate(node.obj)
-        obj_type = self._resolve_expr_type(node.obj)
+        obj_type = obj_res.data_type or self._resolve_expr_type(node.obj)
 
         if obj_type == "stack" and node.method == "push":
             if len(node.args) != 1:
@@ -478,7 +478,7 @@ class TACGenerator(SyntaxDirectedTranslator):
     def visit_MemberAccess(self, node: MemberAccess) -> SDTResult:
         obj_res = self.translate(node.obj)
         temp = self.new_temp()
-        obj_type = self._resolve_expr_type(node.obj)
+        obj_type = obj_res.data_type or self._resolve_expr_type(node.obj)
         field_type = (
             self._lookup_field_type(obj_type, node.member)
             if obj_type is not None

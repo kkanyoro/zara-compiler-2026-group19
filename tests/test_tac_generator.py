@@ -709,6 +709,101 @@ class TestTACGenerator(unittest.TestCase):
             ],
         )
         self.assertFalse(self.errors.has_errors())
+        
+    def test_receiver_type_from_call_results(self) -> None:
+        program = Program(
+            declarations=[
+                ClassDecl(
+                    name="Car",
+                    fields=[
+                        VarDecl(var_type=TypeAnnotation(name="stack"), name="log"),
+                    ],
+                    methods=[
+                        FuncDecl(
+                            return_type=TypeAnnotation(name="void"),
+                            name="status",
+                            params=[],
+                            body=[],
+                        ),
+                    ],
+                ),
+                FuncDecl(
+                    return_type=TypeAnnotation(name="stack"),
+                    name="makeStack",
+                    params=[],
+                    body=[
+                        VarDecl(var_type=TypeAnnotation(name="stack"), name="tmp"),
+                        ReturnStmt(value=Identifier(name="tmp")),
+                    ],
+                ),
+                FuncDecl(
+                    return_type=TypeAnnotation(name="Car"),
+                    name="makeCar",
+                    params=[],
+                    body=[
+                        ReturnStmt(value=NewExpr(class_name="Car", args=[])),
+                    ],
+                ),
+                FuncDecl(
+                    return_type=TypeAnnotation(name="void"),
+                    name="main",
+                    params=[],
+                    body=[
+                        ExprStmt(
+                            expr=MethodCall(
+                                obj=FuncCall(callee="makeStack", args=[]),
+                                method="push",
+                                args=[Literal(value=1, literal_type="int")],
+                            )
+                        ),
+                        ExprStmt(
+                            expr=MethodCall(
+                                obj=FuncCall(callee="makeCar", args=[]),
+                                method="status",
+                                args=[],
+                            )
+                        ),
+                        ExprStmt(
+                            expr=MethodCall(
+                                obj=MemberAccess(
+                                    obj=FuncCall(callee="makeCar", args=[]),
+                                    member="log",
+                                ),
+                                method="push",
+                                args=[Literal(value=2, literal_type="int")],
+                            )
+                        ),
+                    ],
+                ),
+            ]
+        )
+        lines = [str(instr) for instr in self.gen.translate(program).code]
+        self.assertEqual(
+            lines,
+            [
+                "call func_main, 0",
+                "goto L0",
+                "func_Car_status:",
+                "param_def this, 0",
+                "return",
+                "func_makeStack:",
+                "return tmp",
+                "func_makeCar:",
+                "t0 = new Car",
+                "return t0",
+                "func_main:",
+                "t1 = call func_makeStack, 0",
+                "push t1, 1",
+                "t2 = call func_makeCar, 0",
+                "call t2.status, 0",
+                "t3 = call func_makeCar, 0",
+                "t4 = t3.log",
+                "push t4, 2",
+                "return",
+                "L0:",
+            ],
+        )
+        self.assertFalse(self.errors.has_errors())
 
 if __name__ == "__main__":
     unittest.main()
