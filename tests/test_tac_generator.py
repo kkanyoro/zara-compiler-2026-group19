@@ -11,6 +11,7 @@ from common.ast_nodes import (
     AssignStmt,
     BinaryOp,
     ClassDecl,
+    DoWhileStmt,
     ExprStmt,
     ForStmt,
     FuncCall,
@@ -649,6 +650,65 @@ class TestTACGenerator(unittest.TestCase):
         )
         self.assertFalse(self.errors.has_errors())
 
+    def test_do_while_lowering_and_scoping(self) -> None:
+        program = Program(
+            declarations=[
+                DoWhileStmt(
+                    body=[
+                        VarDecl(var_type=TypeAnnotation(name="stack"), name="s"),
+                        ExprStmt(
+                            expr=MethodCall(
+                                obj=Identifier(name="s"),
+                                method="push",
+                                args=[Literal(value=1, literal_type="int")],
+                            )
+                        ),
+                        AssignStmt(
+                            target=Identifier(name="i"),
+                            value=BinaryOp(
+                                left=Identifier(name="i"),
+                                operator="+",
+                                right=Literal(value=1, literal_type="int"),
+                            ),
+                        ),
+                    ],
+                    condition=BinaryOp(
+                        left=MethodCall(
+                            obj=Identifier(name="s"),
+                            method="pop",
+                            args=[],
+                        ),
+                        operator="<",
+                        right=Literal(value=3, literal_type="int"),
+                    ),
+                ),
+                ExprStmt(
+                    expr=MethodCall(
+                        obj=Identifier(name="s"),
+                        method="push",
+                        args=[Literal(value=9, literal_type="int")],
+                    )
+                ),
+            ]
+        )
+        lines = [str(instr) for instr in self.gen.translate(program).code]
+        self.assertEqual(
+            lines,
+            [
+                "L0:",
+                "push s, 1",
+                "t0 = i + 1",
+                "i = t0",
+                "t1 = call s.pop, 0",
+                "t2 = t1 < 3",
+                "ifFalse t2 goto L1",
+                "goto L0",
+                "L1:",
+                "param 9",
+                "t3 = call s.push, 1",
+            ],
+        )
+        self.assertFalse(self.errors.has_errors())
 
 if __name__ == "__main__":
     unittest.main()
