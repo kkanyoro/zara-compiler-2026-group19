@@ -1,0 +1,5 @@
+// Sample invalid Zara program for Week 2 lexical error testing
+int validCount = 10;
+int badSymbol = 20 @ 5;
+string broken = "unterminated string literal
+float okAfterRecovery = 42.5;
