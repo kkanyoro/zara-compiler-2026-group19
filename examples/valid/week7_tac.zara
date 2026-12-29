@@ -1,0 +1,59 @@
+class Counter {
+    int count;
+
+    void init(int start) {
+        this.count = start;
+    }
+
+    void add(int step) {
+        this.count = this.count + step;
+    }
+}
+
+class BoundedCounter extends Counter {
+    int limit;
+
+    void configure(int start, int maxVal) {
+        this.init(start);
+        this.limit = maxVal;
+    }
+
+    int getValue() {
+        return this.count;
+    }
+}
+
+int addTwo(int a, int b) {
+    return a + b;
+}
+
+void main() {
+    array scores = [10, 20, 30];
+    int first = scores[0];
+    scores[1] = addTwo(first, 5);
+
+    stack history;
+    history.push(scores[1]);
+    int latest = history.pop();
+
+    if (latest > 10) {
+        print(latest);
+    } else {
+        print(0);
+    }
+
+    int idx = 0;
+    for (idx = 0; idx < 3; idx = idx + 1) {
+        scores[idx] = scores[idx] + 1;
+    }
+
+    int countdown = 2;
+    do {
+        countdown = countdown - 1;
+    } while (countdown > 0);
+
+    BoundedCounter counter = new BoundedCounter();
+    counter.configure(scores[1], 100);
+    counter.add(countdown);
+    print(counter.getValue());
+}
