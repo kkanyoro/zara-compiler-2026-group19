@@ -45,7 +45,7 @@ declaration= classDecl | funcDecl | statement ;
 
 classDecl  = "class" IDENT [ "extends" IDENT ] "{" { member } "}" ;
 member     = funcDecl | varDecl ;
-funcDecl   = type IDENT "(" [ params ] ")" block ;
+funcDecl   = [ "func" ] type IDENT "(" [ params ] ")" block ;
 params     = type IDENT { "," type IDENT } ;
 type       = "int" | "float" | "string" | "array" | "stack" | "void" | IDENT ;
 

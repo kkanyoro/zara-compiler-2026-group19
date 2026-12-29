@@ -10,7 +10,7 @@
 - `python -m unittest discover -s tests`: all tests pass.
 
 ## Open Issues
-- `week1_symbol_table.zara` uses `func` and `array marks[5];`, which the grammar does not accept. The team needs to agree on one syntax.
+- Resolved in review: `func` is optional; arrays are declared as `array marks;` (the Week 1 sample is being updated to match).
 
 ## Next Steps
 - Week 4: bottom-up LR parser.

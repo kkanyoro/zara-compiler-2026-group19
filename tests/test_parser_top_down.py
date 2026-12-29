@@ -6,11 +6,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from common.ast_nodes import (
-    AssignStmt, BinaryOp, ClassDecl, ForStmt, FuncDecl, IfStmt, VarDecl,
+    ArrayLiteral, AssignStmt, BinaryOp, ClassDecl, ForStmt, FuncDecl, IfStmt,
+    IndexAccess, MemberAccess, MethodCall, UnaryOp, VarDecl,
 )
 from common.error_handler import ErrorHandler
 from lexer.lexer import tokenize
 from parser_top_down.parser import parse
+from sdt_ir.tac_generator import generate_tac
 
 
 def run(source):
@@ -65,6 +67,61 @@ class TopDownParserTests(unittest.TestCase):
     def test_unclosed_block(self):
         _, errors = run("void f() { x = 1;")
         self.assertIn("Expected '}'", errors.format_all())
+
+    def test_division_is_left_associative(self):
+        expr = self.tree("8 / 4 / 2;")[0].expr
+        self.assertEqual(expr.left.operator, "/")
+        self.assertEqual(expr.right.value, 2)
+
+    def test_unary_minus(self):
+        first, second = self.tree("-a + b; --x;")
+        self.assertIsInstance(first.expr.left, UnaryOp)
+        self.assertIsInstance(second.expr.operand, UnaryOp)
+
+    def test_postfix_chaining(self):
+        nodes = self.tree("a.b.c; arr[i].field; obj.method().x; arr[0][1];")
+        chain, element, call, grid = [node.expr for node in nodes]
+        self.assertIsInstance(chain.obj, MemberAccess)
+        self.assertIsInstance(element.obj, IndexAccess)
+        self.assertIsInstance(call.obj, MethodCall)
+        self.assertIsInstance(grid.target, IndexAccess)
+
+    def test_empty_for_header(self):
+        loop = self.tree("for (;;) { }")[0]
+        self.assertEqual(
+            (loop.init, loop.condition, loop.update), (None, None, None))
+
+    def test_do_while_needs_semicolon(self):
+        _, errors = run("do { } while (x < 1)")
+        self.assertIn("Expected ';'", errors.format_all())
+
+    def test_empty_array_literal(self):
+        literal = self.tree("array a = [];")[0].initializer
+        self.assertIsInstance(literal, ArrayLiteral)
+        self.assertEqual(literal.elements, [])
+
+    def test_recovers_from_unclosed_brackets(self):
+        for source in ("x = (1 + 2; int y = 3;", "x = [1, 2; int y = 3;"):
+            with self.subTest(source=source):
+                declarations, errors = run(source)
+                self.assertEqual(len(errors.errors), 1)
+                self.assertEqual(declarations[-1].name, "y")
+
+    def test_optional_func_keyword(self):
+        nodes = self.tree("func int f() { } class A { func void g() { } }")
+        self.assertIsInstance(nodes[0], FuncDecl)
+        self.assertEqual(nodes[1].methods[0].name, "g")
+
+    def test_func_must_declare_a_function(self):
+        _, errors = run("func int x;")
+        self.assertIn("Expected '('", errors.format_all())
+
+    def test_demo_generates_tac(self):
+        source = (ROOT / "examples/valid/demo.zara").read_text(encoding="utf-8")
+        errors = ErrorHandler()
+        program = parse(tokenize(source, errors), errors)
+        self.assertTrue(generate_tac(program, errors))
+        self.assertFalse(errors.has_errors(), errors.format_all())
 
 
 if __name__ == "__main__":

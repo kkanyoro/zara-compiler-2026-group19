@@ -91,9 +91,16 @@ class Parser:
     def declaration(self) -> Stmt:
         if self.check(TokenType.CLASS):
             return self.class_decl()
+        if self.check(TokenType.FUNC):
+            return self.func_keyword_decl()
         if self.starts_type():
             return self.typed_declaration()
         return self.statement()
+
+    def func_keyword_decl(self) -> FuncDecl:
+        """'func' type IDENT ...: must be a function."""
+        self.advance()  # 'func'
+        return self.func_decl(*self.type_and_name())
 
     def starts_type(self) -> bool:
         """A type keyword, or 'ClassName name' (two identifiers in a row)."""
@@ -156,8 +163,8 @@ class Parser:
         methods: list[FuncDecl] = []
         while not self.check(TokenType.RBRACE, TokenType.EOF):
             try:
-                member = self.typed_declaration()
-                (methods if isinstance(member, FuncDecl) else fields).append(member)
+                member = (self.func_keyword_decl() if self.check(TokenType.FUNC)
+                          else self.typed_declaration())
             except ParseError:
                 self.synchronize(in_block=True)
         self.expect(TokenType.RBRACE, "'}'")
