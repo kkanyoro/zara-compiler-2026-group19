@@ -2,7 +2,7 @@
 int maxCapacity = 100;
 float passThreshold = 60.5;
 string unitCode = "CCS 3207";
-array marks[5];
+array marks;
 stack undoHistory;
 
 // Subprogram 1: computes weighted score using local and global symbols
