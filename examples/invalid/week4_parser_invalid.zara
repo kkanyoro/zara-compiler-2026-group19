@@ -1,0 +1,4 @@
+// Week 4: each marked line is a syntax error
+int a = (1 + 2;      // missing ')'
+int b = 3 *;         // missing operand
+a b c;               // missing ';'

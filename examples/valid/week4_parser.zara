@@ -1,0 +1,11 @@
+// Week 4: precedence, associativity and else-if chains
+int a = 10 - 3 - 2;
+int b = a + 2 * -a;
+
+if (b > 0) {
+    print("positive");
+} else if (b < 0) {
+    print("negative");
+} else {
+    print("zero");
+}
