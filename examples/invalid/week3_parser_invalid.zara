@@ -1,0 +1,8 @@
+// Week 3: each marked line is a syntax error
+void main() {
+    int x = ;            // missing expression
+    x + 1 = 2;           // invalid assignment target
+    if (x > 0 {          // missing ')'
+        print(x);
+    }
+}

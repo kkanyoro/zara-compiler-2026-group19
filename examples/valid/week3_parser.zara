@@ -1,0 +1,29 @@
+// Week 3: every statement form the parser accepts
+class Counter {
+    int total;
+
+    int add(int n) {
+        this.total = this.total + n;
+        return this.total;
+    }
+}
+
+void main() {
+    Counter c = new Counter();
+    array values = [1, 2, 3];
+
+    for (int i = 0; i < 3; i = i + 1) {
+        c.add(values[i]);
+    }
+
+    int n = -2;
+    do {
+        n = n + 1;
+    } while (n < 0);
+
+    if (c.total == 6) {
+        print("six");
+    } else {
+        print(c.total);
+    }
+}

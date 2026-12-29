@@ -35,3 +35,44 @@
 - `print(expr)` lowers to `TACOp.PRINT` (1 argument required). `.push(expr)` and `.pop()` lower to `STACK_PUSH` and `STACK_POP` only when the receiver's resolved type in scope is `"stack"`.
 - Known `void` functions and methods emit `result=None` on `CALL` and `METHOD_CALL`.
 - Temporaries (`t0`, `t1`, ...) skip any identifier name already present in the AST.
+
+
+## Zara Grammar (EBNF)
+
+```ebnf
+program    = { declaration } EOF ;
+declaration= classDecl | funcDecl | statement ;
+
+classDecl  = "class" IDENT [ "extends" IDENT ] "{" { member } "}" ;
+member     = funcDecl | varDecl ;
+funcDecl   = [ "func" ] type IDENT "(" [ params ] ")" block ;
+params     = type IDENT { "," type IDENT } ;
+type       = "int" | "float" | "string" | "array" | "stack" | "void" | IDENT ;
+
+block      = "{" { statement } "}" ;
+statement  = varDecl | ifStmt | forStmt | doWhile | returnStmt
+           | simple ";" ;
+varDecl    = type IDENT [ "=" expr ] ";" ;
+simple     = expr [ "=" expr ] ;
+ifStmt     = "if" "(" expr ")" block [ "else" ( block | ifStmt ) ] ;
+forStmt    = "for" "(" [ forInit ] ";" [ expr ] ";" [ simple ] ")" block ;
+forInit    = type IDENT [ "=" expr ] | simple ;
+doWhile    = "do" block "while" "(" expr ")" ";" ;
+returnStmt = "return" [ expr ] ";" ;
+
+expr       = comparison { "==" comparison } ;
+comparison = additive { ( "<" | ">" ) additive } ;
+additive   = term { ( "+" | "-" ) term } ;
+term       = unary { ( "*" | "/" ) unary } ;
+unary      = "-" unary | postfix ;
+postfix    = primary { "[" expr "]" | "." IDENT [ "(" [ args ] ")" ] } ;
+primary    = INT_LITERAL | FLOAT_LITERAL | STRING_LITERAL
+           | IDENT [ "(" [ args ] ")" ] | "this"
+           | "new" IDENT "(" [ args ] ")"
+           | "[" [ args ] "]" | "(" expr ")" ;
+args       = expr { "," expr } ;
+```
+
+Rules:
+- An assignment target must be an identifier, member access or index access.
+- Braces are mandatory for `if`, `for` and `do`, so there is no dangling `else`.
